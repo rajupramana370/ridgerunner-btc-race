@@ -62,7 +62,12 @@ await runBars({
     let close: number | null = null;
     for (const bar of batch.bars) {
       if (bar.symbol !== SYMBOL) continue;
-      close = Number(bar.c);
+      const parsed = Number(bar.c);
+      // One malformed bar would poison the rolling SMA sum and the
+      // Donchian high for the rest of the run, so a close that is not
+      // a positive finite number is skipped instead of pushed.
+      if (!Number.isFinite(parsed) || parsed <= 0) continue;
+      close = parsed;
       pushClose(close);
     }
     if (close === null) return [];
